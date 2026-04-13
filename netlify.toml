@@ -1,0 +1,3 @@
+[build]
+  command = "pnpm --filter @workspace/bodytrack... run build"
+  publish = "artifacts/bodytrack/dist"

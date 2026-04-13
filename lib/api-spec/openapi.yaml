@@ -1,0 +1,550 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: BodyTrack fitness tracking API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: users
+    description: User profile operations
+  - name: weightLogs
+    description: Weight log operations
+  - name: measurements
+    description: Body measurement operations
+  - name: goals
+    description: User goals operations
+  - name: dashboard
+    description: Dashboard summary operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /users/profile:
+    get:
+      operationId: getUserProfile
+      tags: [users]
+      summary: Get current user profile
+      security:
+        - clerkAuth: []
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "404":
+          description: Profile not found
+    put:
+      operationId: updateUserProfile
+      tags: [users]
+      summary: Update user profile
+      security:
+        - clerkAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /weight-logs:
+    get:
+      operationId: listWeightLogs
+      tags: [weightLogs]
+      summary: List weight logs for current user
+      security:
+        - clerkAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of weight logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeightLog"
+    post:
+      operationId: createWeightLog
+      tags: [weightLogs]
+      summary: Log a new weight entry
+      security:
+        - clerkAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWeightLogBody"
+      responses:
+        "201":
+          description: Created weight log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeightLog"
+
+  /weight-logs/{id}:
+    delete:
+      operationId: deleteWeightLog
+      tags: [weightLogs]
+      summary: Delete a weight log
+      security:
+        - clerkAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /measurements:
+    get:
+      operationId: listMeasurements
+      tags: [measurements]
+      summary: List measurement entries for current user
+      security:
+        - clerkAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of measurement entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Measurement"
+    post:
+      operationId: createMeasurement
+      tags: [measurements]
+      summary: Log a new measurement entry
+      security:
+        - clerkAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMeasurementBody"
+      responses:
+        "201":
+          description: Created measurement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Measurement"
+
+  /measurements/{id}:
+    delete:
+      operationId: deleteMeasurement
+      tags: [measurements]
+      summary: Delete a measurement entry
+      security:
+        - clerkAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /goals:
+    get:
+      operationId: getGoals
+      tags: [goals]
+      summary: Get user goals
+      security:
+        - clerkAuth: []
+      responses:
+        "200":
+          description: User goals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goals"
+        "404":
+          description: No goals set
+    put:
+      operationId: updateGoals
+      tags: [goals]
+      summary: Set or update user goals
+      security:
+        - clerkAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGoalsBody"
+      responses:
+        "200":
+          description: Updated goals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goals"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      security:
+        - clerkAuth: []
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/weekly-progress:
+    get:
+      operationId: getWeeklyProgress
+      tags: [dashboard]
+      summary: Get weekly progress summary
+      security:
+        - clerkAuth: []
+      responses:
+        "200":
+          description: Weekly progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyProgress"
+
+  /dashboard/streak:
+    get:
+      operationId: getStreak
+      tags: [dashboard]
+      summary: Get logging streak info
+      security:
+        - clerkAuth: []
+      responses:
+        "200":
+          description: Streak info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakInfo"
+
+components:
+  securitySchemes:
+    clerkAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: string
+        name:
+          type: string
+          nullable: true
+        heightCm:
+          type: number
+          nullable: true
+        preferredUnit:
+          type: string
+          enum: [kg, lbs]
+        accentTheme:
+          type: string
+          enum: [pink, blue, gray]
+        darkMode:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - clerkUserId
+        - preferredUnit
+        - accentTheme
+        - darkMode
+        - createdAt
+
+    UpdateUserProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        heightCm:
+          type: number
+          nullable: true
+        preferredUnit:
+          type: string
+          enum: [kg, lbs]
+        accentTheme:
+          type: string
+          enum: [pink, blue, gray]
+        darkMode:
+          type: boolean
+
+    WeightLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        weightKg:
+          type: number
+        loggedAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          nullable: true
+        bmi:
+          type: number
+          nullable: true
+        bmiCategory:
+          type: string
+          nullable: true
+      required:
+        - id
+        - userId
+        - weightKg
+        - loggedAt
+
+    CreateWeightLogBody:
+      type: object
+      properties:
+        weightKg:
+          type: number
+        loggedAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          nullable: true
+      required:
+        - weightKg
+        - loggedAt
+
+    Measurement:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        loggedAt:
+          type: string
+          format: date-time
+        waistCm:
+          type: number
+          nullable: true
+        chestCm:
+          type: number
+          nullable: true
+        armsCm:
+          type: number
+          nullable: true
+        hipsCm:
+          type: number
+          nullable: true
+        thighsCm:
+          type: number
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required:
+        - id
+        - userId
+        - loggedAt
+
+    CreateMeasurementBody:
+      type: object
+      properties:
+        loggedAt:
+          type: string
+          format: date-time
+        waistCm:
+          type: number
+          nullable: true
+        chestCm:
+          type: number
+          nullable: true
+        armsCm:
+          type: number
+          nullable: true
+        hipsCm:
+          type: number
+          nullable: true
+        thighsCm:
+          type: number
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required:
+        - loggedAt
+
+    Goals:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        targetWeightKg:
+          type: number
+          nullable: true
+        targetBmi:
+          type: number
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - updatedAt
+
+    UpdateGoalsBody:
+      type: object
+      properties:
+        targetWeightKg:
+          type: number
+          nullable: true
+        targetBmi:
+          type: number
+          nullable: true
+
+    DashboardSummary:
+      type: object
+      properties:
+        currentWeightKg:
+          type: number
+          nullable: true
+        currentBmi:
+          type: number
+          nullable: true
+        bmiCategory:
+          type: string
+          nullable: true
+        weightChange7d:
+          type: number
+          nullable: true
+        weightChange30d:
+          type: number
+          nullable: true
+        goalProgressPercent:
+          type: number
+          nullable: true
+        latestMeasurement:
+          $ref: "#/components/schemas/Measurement"
+          nullable: true
+        totalLogs:
+          type: integer
+      required:
+        - totalLogs
+
+    WeeklyProgress:
+      type: object
+      properties:
+        weekStart:
+          type: string
+          format: date
+        weekEnd:
+          type: string
+          format: date
+        logsThisWeek:
+          type: integer
+        avgWeightKg:
+          type: number
+          nullable: true
+        weightChange:
+          type: number
+          nullable: true
+        trend:
+          type: string
+          enum: [up, down, stable, insufficient_data]
+      required:
+        - weekStart
+        - weekEnd
+        - logsThisWeek
+        - trend
+
+    StreakInfo:
+      type: object
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        lastLoggedDate:
+          type: string
+          format: date
+          nullable: true
+        streakActive:
+          type: boolean
+      required:
+        - currentStreak
+        - longestStreak
+        - streakActive
